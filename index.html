@@ -171,6 +171,9 @@
     background:#EEECE4;
     color:var(--ink-soft);
     cursor:not-allowed;
+    pointer-events:none;            /* iOS Safari: readonlyでも開くピッカーを防ぐ */
+    -webkit-user-select:none;
+    user-select:none;
   }
   textarea{resize:vertical;min-height:56px;font-size:15px;font-weight:600;}
 
@@ -1166,6 +1169,19 @@ function activateTab(tab){
 }
 document.querySelectorAll('.tab-btn').forEach(btn=>{
   btn.addEventListener('click', ()=>activateTab(btn.dataset.tab));
+});
+
+// ---- 打刻ボタン未押下の時刻欄はタップ不可（iOS Safari対策） ----
+['f-in-time','f-out-time'].forEach(id=>{
+  const el = document.getElementById(id);
+  ['focus','click','touchstart','mousedown'].forEach(ev=>{
+    el.addEventListener(ev, e=>{
+      if(el.hasAttribute('readonly')){
+        e.preventDefault();
+        el.blur();
+      }
+    }, {passive:false});
+  });
 });
 
 // ---- punch (time + geolocation together) ----
